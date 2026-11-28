@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Token Radar — pre-token protocols ranked by implied value</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="ping" aria-hidden="true"></span><div><h1>TOKEN RADAR</h1><p class="sub">Pre-token protocols, ranked by what a launch would be worth — and how to farm each one.</p></div></div>
+  <div class="meta"><span id="asof">Snapshot —</span><span id="counts">—</span></div>
+</header>
+
+<section class="strip" id="strip" aria-label="Integrity: every protocol accounted for">
+  <h2>Integrity strip — all 758 protocols accounted for</h2>
+  <p id="strip-line">Loading…</p>
+  <ul id="strip-reasons"></ul>
+  <p class="note">A protocol is called “records no token”, never “has no token”: the snapshot is DefiLlama’s record, not proof. Wrapped, staked and bridged products of tokens that already trade are not launches of their own, so they never top this board.</p>
+</section>
+
+<nav class="tabs" aria-label="Views">
+  <button data-tab="board" class="on" type="button">Board</button>
+  <button data-tab="live" type="button">Live token</button>
+  <button data-tab="method" type="button">Methodology</button>
+</nav>
+
+<section id="view-board" class="view">
+  <div class="controls">
+    <label>Search <input id="q" type="search" placeholder="name or slug…" autocomplete="off"></label>
+    <label>Category <select id="cat"><option value="">All categories</option></select></label>
+    <label>Chain <select id="chain"><option value="">All chains</option></select></label>
+    <label>Min TVL <select id="mintvl"><option value="0">Any TVL</option><option value="100000000">$100M+</option><option value="500000000">$500M+</option><option value="1000000000">$1B+</option></select></label>
+    <label class="check"><input id="watchonly" type="checkbox"> Watchlist only</label>
+    <label>Sort <select id="sort"><option value="rank">Rank (implied value)</option><option value="implied">Implied value</option><option value="tvl">TVL</option><option value="growth">7d growth</option><option value="age">Age</option></select></label>
+  </div>
+  <p class="resultline" id="resultline"></p>
+  <div class="tablewrap"><table id="board">
+    <thead><tr><th data-sort="rank">#</th><th data-sort="rank">Protocol</th><th>Category</th><th>Chains</th><th data-sort="tvl">TVL</th><th data-sort="growth">7d</th><th data-sort="age">Age</th><th data-sort="implied">Implied value</th><th>Range</th><th>Farm $/h</th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table></div>
+  <p class="hint">Click a row for the full model breakdown and the 7-step farm plan. “Farm $/h” is an entry estimate: implied value × 0.01% assumed allocation ÷ active farm hours — not a promise of any payout.</p>
+
+  <section class="sandbox" aria-label="Model sandbox">
+    <h2>Model sandbox — re-rank the board yourself</h2>
+    <p>Move the sliders and the board re-ranks in this page from the same peer multiples. This changes only your view; the published board uses growth weight 0.5 and maturity floor 0.6.</p>
+    <div class="sliders">
+      <label>Growth weight <input id="gw" type="range" min="0" max="1" step="0.05" value="0.5"> <output id="gwv">0.50</output></label>
+      <label>Maturity floor <input id="mf" type="range" min="0.4" max="0.8" step="0.05" value="0.6"> <output id="mfv">0.60</output></label>
+      <button id="reset" type="button">Reset to published model</button>
+    </div>
+    <p id="sandbox-note" class="note"></p>
+  </section>
+</section>
+
+<section id="view-live" class="view" hidden>
+  <h2>Live token — protocols whose token already trades</h2>
+  <p>These are <strong>not</strong> on the board. They are the peers the model is fit from, shown here at the market’s own values: market cap, TVL and the mcap/TVL ratio the peer multiple is the median of.</p>
+  <div class="tablewrap"><table id="livetable">
+    <thead><tr><th>#</th><th>Protocol</th><th>Category</th><th>TVL</th><th>Market cap</th><th>mcap / TVL</th><th>7d</th></tr></thead>
+    <tbody id="liverows"></tbody>
+  </table></div>
+</section>
+
+<section id="view-method" class="view" hidden>
+  <h2>Methodology — model radar-3, stated in full</h2>
+  <h3>Who is ranked</h3>
+  <p>A protocol is rankable when it records no token (market cap, CoinGecko id and symbol all null) <em>and</em> its category is not CEX, Bridge, Canonical Bridge, Liquid Staking, Liquid Restaking or Restaked BTC, <em>and</em> its name carries no whole word wrapped, staked or staking, <em>and</em> it does not begin with an exchange name (Binance, Coinbase, Bybit, Kraken, Bitget, OKX, Bitfinex, Gemini), <em>and</em> it does not end in a version marker (a space followed by V2, v2, 2.0 or similar). That leaves <strong id="m-ranked">—</strong> rankable protocols: the 40 on the watchlist plus 158 early ones below the floor.</p>
+  <h3>The formula</h3>
+  <pre>peer multiple   = median(mcap / TVL) of live-token protocols in the same category
+                  (fewer than 3 live peers in the category: median over all live-token protocols)
+growth          = clamp(change_7d, −60, +120) %; null change_7d counts as 0
+growth mult     = 1 + (growth / 100) × 0.5
+maturity mult   = 0.6 + min(age_days, 1095) / 1095 × 0.4   (age unknown: 365 days)
+implied value   = max(1, round(TVL × peer multiple × growth mult × maturity mult))
+range low–high  = same formula with the peer multiple’s 25th / 75th percentile</pre>
+  <p>No protocol name is special-cased: the same function scores every row, from the snapshot’s own figures only.</p>
+  <h3>Held-out validation — run for real on the 128 live-token protocols with a positive market cap</h3>
+  <p id="validation">Loading…</p>
+  <p>The full model wins decisively on the walk-forward test — the time-based one, which is what matters for finding a launch early — and is practically tied with the peer-multiple-only baseline on leave-one-out, so the growth and maturity terms stay on the strength of the walk-forward result. Protocols whose token is recorded with a zero (or negative) market cap are excluded from both tests: dividing a prediction error by a zero market cap gives an infinite error that shifts the median. The errors are large in absolute terms — market caps vary enormously around any TVL multiple — which is why the board shows a low–high range and a confidence label per row instead of a single point pretending to be precise.</p>
+  <h3>Farm verdict $/h — the assumption, stated openly</h3>
+  <p>Each farm plan carries a capital size from TVL ($5B+ → $250, $1B+ → $150, $100M+ → $100, otherwise $50) and a hold from age (under 180 days → 60 days, under 365 → 45 days, otherwise 30 days). Total active hours count the setup, the weekly 10-minute actions over the hold, the second action, the claim check and the log — holding time itself is not active hours. The verdict is <strong>implied value × 0.01% assumed allocation ÷ total active hours</strong>. It is an entry estimate for comparing rows, not a promise of any payout: no airdrop is guaranteed, and the 0.01% allocation is an assumption, not a fact.</p>
+  <h3>What this radar does not claim</h3>
+  <p>It does not predict whether or when any protocol issues a token. Implied value is this entry’s own claim from the snapshot’s figures, never make.fun’s. Source: DefiLlama protocols endpoint, snapshot <span id="m-asof">—</span>.</p>
+</section>
+
+<div id="drawer" class="drawer" hidden role="dialog" aria-modal="true" aria-labelledby="d-name">
+  <button id="d-close" type="button" aria-label="Close detail">×</button>
+  <div id="d-body"></div>
+</div>
+<div id="scrim" class="scrim" hidden></div>
+
+<footer><p>Token Radar · model radar-3 · snapshot 2026-11-14 · Built from the sealed DefiLlama snapshot only. No network, no tracking.</p></footer>
+<script src="../data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
